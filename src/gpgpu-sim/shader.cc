@@ -2054,7 +2054,11 @@ bool ldst_unit::memory_cycle(warp_inst_t &inst,
   } else if (inst.space.is_global()) {  // global memory access
     // skip L1 cache  if the option is enabled
     if (m_core->get_config()->gmem_skip_L1D && (CACHE_L1 != inst.cache_op)) bypassL1D = true; 
-    if (m_L1D->l1d_prediction_table[(uint8_t) inst.pc] >= 8 && access.get_type() == GLOBAL_ACC_R) {bypassL1D = true; bypass_in_shader = true; fprintf(stdout, "Sent new packet that was bypassed %d\n",access.get_addr());} // Rajesh CS752  threshold computation
+    if (m_L1D->l1d_prediction_table[(uint8_t) inst.pc] >= 8 && access.get_type() == GLOBAL_ACC_R) {
+      bypassL1D = true;
+      bypass_in_shader = true;
+      //fprintf(stdout, "Sent new packet that was bypassed %d\n",access.get_addr()); // Rajesh CS752: Disabled excessive debug output
+    } // Rajesh CS752  threshold computation
   }
 
   if (bypassL1D) {
@@ -2385,7 +2389,7 @@ ldst_unit::ldst_unit(mem_fetch_interface *icnt,
                          IN_L1D_MISS_QUEUE, core->get_gpu());
     //fprintf(stdout, "Initialize L1D\n");
     for (int i=0; i<256; i++){ // Initialize prediction table
-      m_L1D->l1d_prediction_table[i] = 15;
+      m_L1D->l1d_prediction_table[i] = 0;  // Rajesh CS752: Fixed - start at 0, not 15 (bypass threshold is 8)
     }
     
     l1_latency_queue.resize(m_config->m_L1D_config.l1_banks);
